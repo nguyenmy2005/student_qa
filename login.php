@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/DatabaseFunctions.php';
 require_once __DIR__ . '/includes/auth.php';
 
 $errors = [];
@@ -11,16 +11,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($username) || empty($password)) {
         $errors[] = "Username and password are required.";
     } else {
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
-        $stmt->execute([$username]);
-        $user = $stmt->fetch();
+        $user = getUserByUsername($pdo, $username);
 
         if ($user && password_verify($password, $user['password_hash'])) {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
 
-            header('Location: /student_qa/index.php');
+            header('Location: /cw/student_qa/index.php');
             exit;
         } else {
             $errors[] = "Invalid username or password.";

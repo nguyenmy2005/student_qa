@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/DatabaseFunctions.php';
 require_once __DIR__ . '/includes/auth.php';
 
 $errors = [];
@@ -26,16 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         // Check if username or email already exists
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
-        $stmt->execute([$username, $email]);
-        if ($stmt->fetch()) {
+        if (findUserByUsernameOrEmail($pdo, $username, $email)) {
             $errors[] = "Username or email already taken.";
         } else {
             $password_hash = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, 'student')");
-            $stmt->execute([$username, $email, $password_hash]);
+            createUser($pdo, $username, $email, $password_hash);
 
-            header('Location: /student_qa/login.php?registered=1');
+            header('Location: /cw/student_qa/login.php?registered=1');
             exit;
         }
     }

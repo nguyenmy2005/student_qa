@@ -14,7 +14,7 @@ function isAdmin() {
 
 function requireLogin() {
     if (!isLoggedIn()) {
-        header('Location: /student_qa/login.php');
+        header('Location: /cw/student_qa/login.php');
         exit;
     }
 }
@@ -22,7 +22,7 @@ function requireLogin() {
 function requireAdmin() {
     requireLogin();
     if (!isAdmin()) {
-        header('Location: /student_qa/index.php');
+        header('Location: /cw/student_qa/index.php');
         exit;
     }
 }
